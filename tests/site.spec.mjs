@@ -65,7 +65,7 @@ test('desktop nav and primary CTAs navigate', async ({ page, isMobile }) => {
   await page.getByRole('link', { name: 'Pricing', exact: true }).first().click();
   await expect(page).toHaveURL(/pricing\.html/);
   await page.goto('/index.html');
-  await page.locator('.hero2').getByRole('link', { name: /Book a demo/ }).click();
+  await page.locator('.hero2').getByRole('link', { name: /See it in action/ }).click();
   await expect(page).toHaveURL(/contact\.html/);
   await page.goto('/index.html');
   await page.getByRole('button', { name: /^Products/ }).click();
