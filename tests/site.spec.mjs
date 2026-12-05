@@ -200,3 +200,22 @@ test('fonts are self-hosted (no Google Fonts on marketing pages)', async ({ page
   const ok = await page.evaluate(async () => { await document.fonts.ready; return ['Inter', 'Instrument Serif'].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded')); });
   expect(ok).toBe(true);
 });
+
+test('Anora: a Turnstile widget that never answers ends in a clear message, not endless typing dots', async ({ page }) => {
+  await page.route(/\/api\/anora\/public\/status/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+  await page.route(/challenges\.cloudflare\.com\/turnstile/, (r) => r.fulfill({
+    status: 200, contentType: 'text/javascript',
+    body: 'window.turnstile={render:function(){return "w1"},execute:function(){},reset:function(){},remove:function(){}};setTimeout(function(){window.__anoraTurnstileReady&&window.__anoraTurnstileReady()},0);',
+  }));
+  await page.clock.install();
+  await page.goto('/index.html');
+  await page.locator('.anora-launcher').click();
+  await page.locator('.anora-input').fill('Hello');
+  await page.locator('.anora-send').click();
+  await expect(page.locator('.anora-typing')).toHaveCount(1);
+  await page.waitForFunction(() => window.turnstile && typeof window.turnstile.execute === 'function');
+  await page.clock.runFor(16000);
+  await expect(page.locator('.anora-typing')).toHaveCount(0);
+  await expect(page.locator('.anora-msg.anora-assistant').last()).toContainText('could not confirm you are not a robot');
+  await expect(page.locator('.anora-input')).toBeEnabled();
+});
