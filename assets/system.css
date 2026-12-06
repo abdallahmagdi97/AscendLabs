@@ -85,3 +85,9 @@
 
 /* One container width for legacy .container, the footer and the new .wrap, so chrome and content share an edge. */
 .container, .footer-inner { max-width: var(--container); }
+
+/* Pricing tab switcher: five tabs no longer fit on a phone, so it scrolls sideways inside its own box instead of widening the page. */
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { flex: none; white-space: nowrap; }
+.seg-row { max-width: 100%; min-width: 0; }

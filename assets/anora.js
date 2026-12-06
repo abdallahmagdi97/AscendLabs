@@ -96,15 +96,31 @@
     });
     return tsPromise;
   }
+  /* A token must arrive within TOKEN_MS. Without this, a widget that never answers (blocked, offline, challenge
+     never shown) left the reply on its typing dots forever. On any failure the widget is dropped so the next
+     question starts a fresh one. */
+  var TOKEN_MS = 15000;
+  function dropWidget() {
+    try { if (tsWidget !== null && window.turnstile && window.turnstile.remove) window.turnstile.remove(tsWidget); } catch (e) { /* already gone */ }
+    tsWidget = null;
+  }
   function getToken() {
     return loadTurnstile().then(function () {
       return new Promise(function (resolve, reject) {
-        tsWaiting = { resolve: resolve, reject: reject };
+        var timer = setTimeout(function () { settle(null, new Error('turnstile-timeout')); }, TOKEN_MS);
+        function settle(tok, err) {
+          if (!tsWaiting) return;
+          tsWaiting = null; clearTimeout(timer);
+          if (err) { dropWidget(); reject(err); } else resolve(tok);
+        }
+        tsWaiting = { settle: settle };
         if (tsWidget === null) {
           tsWidget = window.turnstile.render(els.ts, {
             sitekey: SITE_KEY, execution: 'execute', appearance: 'interaction-only',
-            callback: function (tok) { if (tsWaiting) { tsWaiting.resolve(tok); tsWaiting = null; } },
-            'error-callback': function () { if (tsWaiting) { tsWaiting.reject(new Error('turnstile')); tsWaiting = null; } }
+            callback: function (tok) { settle(tok); },
+            'error-callback': function () { settle(null, new Error('turnstile')); },
+            'unsupported-callback': function () { settle(null, new Error('turnstile')); },
+            'timeout-callback': function () { settle(null, new Error('turnstile-timeout')); }
           });
         } else window.turnstile.reset(tsWidget);
         window.turnstile.execute(tsWidget);
@@ -173,7 +189,7 @@
           history = history.slice(-6);
         } else if (name === 'error') { finished = true; fail(data.message); }
       }).then(function () { if (!finished) fail(); else { setBusy(false); els.input.focus(); } });
-    }).catch(function () { fail(); });
+    }).catch(function (e) { fail(e && /^turnstile/.test(e.message) ? t('check') : t('error')); });
   }
 
   function setOpen(next) {

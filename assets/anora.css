@@ -29,7 +29,9 @@
 .anora-input { flex: 1; min-width: 0; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; font: inherit; }
 .anora-send { background: var(--blue); color: var(--on-accent); border: 0; border-radius: 8px; padding: 0 1rem; font: inherit; font-weight: 600; cursor: pointer; }
 .anora-send:disabled, .anora-input:disabled { opacity: .55; cursor: default; }
-.anora-ts { position: absolute; }
+/* In flow, so a challenge Cloudflare needs to show is visible and clickable; empty (zero height) when nothing is shown. */
+.anora-ts { padding: 0 1rem; }
+.anora-ts:empty { display: none; }
 @media (max-width: 640px) {
   .anora { inset-block-end: 12px; inset-inline-end: 12px; }
   .anora-panel { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; }
