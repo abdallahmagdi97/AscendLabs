@@ -14,13 +14,13 @@
     var token = '';
     var location = window.location;
     if (!token || !/^(www\.)?ascend-labs\.cc$/.test(location.hostname) || location.search || location.hash) return;
-    if (!/^\/(?:index|about|products|crm|agent|pricing)?(?:\.html)?$/.test(location.pathname)) return;
+    if (!/^\/(?:index|about|products|business-suite|agent|pricing)?(?:\.html)?$/.test(location.pathname)) return;
     if (doc.referrer) {
       var referrer = new URL(doc.referrer);
       if (referrer.search || referrer.hash || referrer.username || referrer.password) return;
       if (referrer.origin !== location.origin && referrer.pathname !== '/') return;
       if (referrer.origin === location.origin &&
-          !/^\/(?:index|about|products|crm|agent|pricing)?(?:\.html)?$/.test(referrer.pathname)) return;
+          !/^\/(?:index|about|products|business-suite|agent|pricing)?(?:\.html)?$/.test(referrer.pathname)) return;
     }
     if ($('script[src^="https://static.cloudflareinsights.com/beacon.min.js"]')) return;
 
@@ -153,6 +153,7 @@
         t.setAttribute('aria-selected', on ? 'true' : 'false');
         t.tabIndex = on ? 0 : -1;
         panels[t.getAttribute('data-tab')].hidden = !on;
+        if (on) { var badge = $('[data-save-badge]'); if (badge && t.getAttribute('data-save')) badge.textContent = t.getAttribute('data-save'); }
       });
     }
     function setPeriod(p) {
@@ -234,8 +235,14 @@
     var endpoint = form.getAttribute('data-endpoint') || '';
     var mailTo = form.getAttribute('data-mailto') || '';
     var fields = ['name', 'email', 'company', 'role', 'product', 'intent', 'message'];
-    var roleLabels = { brokerage_or_developer: 'Brokerage or developer (Ascend CRM)', sales_agent: 'Sales agent (Ascend Agent)' };
-    var productLabels = { 'broker-crm': 'Ascend Broker CRM', 'developer-crm': 'Ascend Developer CRM', agent: 'Ascend Agent', bundle: 'More than one', other: 'Not sure yet' };
+    // Labels come from the form's own options (filled from src/config/names.json at build time), so names live in one place.
+    function optionLabels(id) {
+      var map = {};
+      $$('#' + id + ' option').forEach(function (o) { if (o.value) map[o.value] = o.textContent; });
+      return map;
+    }
+    var roleLabels = optionLabels('f-role');
+    var productLabels = optionLabels('f-product');
     var intentLabels = { demo: 'Book a demo', quote: 'Get a quote', question: 'Ask a question' };
     var attempted = false;
     var phase = 'idle';
@@ -403,13 +410,13 @@
       input.addEventListener('change', handler);
     });
 
-    // Preselect from ?product=broker-crm|developer-crm|agent|bundle|other and ?intent=demo|quote|question.
-    // Old links: ?product=crm was the single CRM, now Broker CRM; campaigns, email and whatsapp are part of Ascend Agent.
+    // Preselect from ?product= and ?intent=demo|quote|question. Accepted product values (the URLs do not change):
+    //   broker-crm, developer-crm, agent, campaigns, bundle, other; crm means the Brokerage Edition; email and whatsapp mean Ascend Campaigns.
     try {
       var params = new URLSearchParams(window.location.search);
       var qp = params.get('product');
       if (qp === 'crm') qp = 'broker-crm';
-      if (qp === 'campaigns' || qp === 'email' || qp === 'whatsapp') qp = 'agent';
+      if (qp === 'email' || qp === 'whatsapp') qp = 'campaigns';
       if (qp && productLabels[qp]) el('product').value = qp;
       var qi = params.get('intent');
       if (qi && intentLabels[qi]) el('intent').value = qi;
