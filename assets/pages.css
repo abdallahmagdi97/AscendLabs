@@ -90,3 +90,39 @@
 .shot img { width: 100%; height: auto; display: block; }
 .shot-cap { padding: 10px 14px; font-size: var(--fs-0); color: var(--fg-3); border-top: 1px solid var(--hairline); }
 .on-paper .shot { box-shadow: none; }
+
+/* ---------- Legacy page alignment (Pricing, Contact, legal, 404) ----------
+ * CSS only: these pages keep their markup and behaviour, and take on the system's type, surfaces and rhythm. */
+.page-hero { background: transparent; border-bottom: 1px solid var(--hairline); }
+.page-hero-inner { padding-top: clamp(56px, 8vw, 112px); padding-bottom: clamp(40px, 6vw, 72px); gap: var(--sp-4); }
+.page-hero .eyebrow { display: inline-flex; align-items: center; gap: var(--sp-2); letter-spacing: var(--ls-label); color: var(--accent-text); }
+.page-hero .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+.page-hero h1 { font-size: var(--fs-7); line-height: var(--lh-tight); letter-spacing: var(--ls-display); text-wrap: balance; }
+.page-hero .accent, .accent { color: var(--accent-text); }
+.page-hero p { font-size: var(--fs-3); color: var(--fg-2); text-wrap: pretty; }
+
+/* Plans: hairline surfaces, one accent for the recommended plan, tabular prices. */
+.plan { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 14px; transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+.plan:hover { border-color: var(--hairline-strong); }
+.plan-featured, .plans-grid.wide .plan-featured { border-color: var(--blue); box-shadow: none; background: var(--surface-3); }
+.plan-price { font-variant-numeric: tabular-nums; }
+.table-card { border-color: var(--hairline); border-radius: 14px; background: var(--surface-0); }
+.info-note { border-radius: 12px; }
+.seg { background: var(--surface-2); border-color: var(--hairline); }
+
+/* Contact: form card and notes on the same surfaces. */
+.contact-inner { max-width: var(--container); }
+.form-card { background: var(--surface-2); border-color: var(--hairline-strong); border-radius: 14px; }
+.aside-note { background: var(--surface-2); border-color: var(--hairline); border-radius: 12px; }
+
+/* Legal documents: a calm reading column. */
+.legal-hero .page-hero-inner { padding-bottom: clamp(24px, 4vw, 40px); }
+.legal-wrap { max-width: 760px; }
+.legal-wrap h2 { font-size: var(--fs-4); font-weight: 600; letter-spacing: -.02em; margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--hairline); }
+.legal-wrap h2:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.legal-wrap p, .legal-wrap li { color: var(--fg-2); line-height: 1.75; }
+.legal-wrap a { text-underline-offset: 3px; }
+
+/* FAQ blocks everywhere: system type and hairlines. */
+.faq-q { letter-spacing: -.01em; }
+.faq-circle .faq-sign { border-color: var(--hairline-strong); }
