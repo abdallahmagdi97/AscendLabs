@@ -1,3 +1,11 @@
+# Changes: cookieless demo-click and form-success events
+
+Branch `feature/cookieless-analytics`. `assets/site.js` can send two events, `demo_click` (a click on any link to `contact.html`, with the page path and the product slug from the link, `general` if none) and `form_success` (the contact form was sent, with the page path and the mode `api` or `mail`). **Off by default:** `var eventsOn = false`, so no script is added, nothing is queued or sent, no cookie is set, and the CSP is unchanged. The Cloudflare beacon token stays empty.
+- **To enable:** set `eventsOn` to `true` in `assets/site.js`, enable Web Analytics for the Vercel project (custom events need a plan that includes them), and update the privacy policy to say the site uses cookieless analytics. The script, `/_vercel/insights/script.js`, is same origin and is added only then.
+- **Privacy:** no cookies, no IP address, no query string or hash, nothing typed into a form.
+- Cloudflare Web Analytics (the beacon token) counts page views only; it has no custom events, so these events do not go through it.
+- Tests: `tests/analytics.spec.mjs` (inert by default; enabled path with Vercel's script stubbed).
+
 # Changes: Anora on the marketing website
 
 Branch `feature/anora-website`. `assets/anora.js` + `assets/anora.css`, added to the marketing pages (not checkout, sign-in or the legal pages). The launcher appears only when the backend's `GET /api/anora/public/status` answers 200, so it stays invisible until Anora is switched on for the website. Public visitors, nothing stored in the browser; each question carries a fresh Turnstile token; answers cite only ascend-labs.cc pages; no server HTML is inserted. Checked in the browser against a mocked stream (escaping, bold, citation allowlist, "Talk to our team" link, layout); not checked against the live backend (Anora is off there).
