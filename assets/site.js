@@ -32,6 +32,32 @@
     doc.head.appendChild(beacon);
   })();
 
+  /* ---------- Cookieless events (demo_click, form_success). OFF by default: nothing is loaded, queued or sent. ----------
+     To enable, set `eventsOn` to true. Events go to Vercel Web Analytics (same origin, no cookies, no personal data), whose
+     script is added only then; the CSP already allows it. It also needs Web Analytics enabled for the Vercel project.
+     Only the page path (no query or hash), the product slug from the link and the send mode are sent: never anything
+     typed into a form, never an IP address. See CHANGES.md. */
+  var eventsOn = false;
+  function track(name, data) {
+    if (!eventsOn) return;
+    try {
+      if (!window.va) {
+        window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
+        var s = doc.createElement('script');
+        s.src = '/_vercel/insights/script.js';
+        s.defer = true;
+        doc.head.appendChild(s);
+      }
+      window.va('event', { name: name, data: data });
+    } catch (err) { /* analytics must never break the page */ }
+  }
+  doc.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href*="contact.html"]');
+    if (!link) return;
+    var product = ((link.getAttribute('href') || '').match(/[?&]product=([a-z0-9-]+)/) || [])[1] || 'general';
+    track('demo_click', { page: window.location.pathname, product: product });
+  });
+
   /* ---------- Header dropdowns (Products, Sign in) ---------- */
   (function () {
     var wrap = $('[data-header]');
@@ -365,6 +391,7 @@
         body.appendChild(b);
         body.appendChild(doc.createTextNode('. In the meantime, you can explore the products.'));
       }
+      track('form_success', { page: window.location.pathname, mode: mode });
       form.hidden = true;
       successBox.hidden = false;
       announce(mode === 'mail' ? 'Your email app should open with your message.' : 'Message sent. We will reply to ' + v.email + '.');
