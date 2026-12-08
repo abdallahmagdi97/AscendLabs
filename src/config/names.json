@@ -1,0 +1,20 @@
+{
+  "parent": "Ascend Labs",
+  "suite": "Ascend Business Suite",
+  "brokerage": "Ascend Business Suite — Brokerage Edition",
+  "developer": "Ascend Business Suite — Developer Edition",
+  "brokerageEdition": "Brokerage Edition",
+  "developerEdition": "Developer Edition",
+  "agent": "Ascend Agent",
+  "campaigns": "Ascend Campaigns",
+  "anora": "Anora",
+  "anoraDescription": "the assistant built into Ascend that answers product questions from reviewed articles",
+  "tagline": "Business operating systems for real estate. Ascend Business Suite for firms, Ascend Agent for agents.",
+  "ogAlt": "Ascend — Business operating systems for real estate. Ascend Business Suite for firms, Ascend Agent for agents.",
+  "orgDescription": "Ascend Labs builds business operating systems for real estate: Ascend Business Suite (Brokerage Edition for brokerages and Developer Edition, in early access, for developers) and Ascend Agent for individual sales agents.",
+  "heroEyebrow": "The operating system for real estate brokerages",
+  "heroHeadlineA": "Run Your Entire Brokerage.",
+  "heroHeadlineB": "One Business Suite.",
+  "heroDescription": "Unify sales, teams, customer relationships, operations, and performance intelligence in one connected platform built for ambitious real estate businesses.",
+  "finalCta": "See How Ascend Can Run Your Brokerage."
+}

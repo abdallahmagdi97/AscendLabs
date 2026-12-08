@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/crm.html",
+      "destination": "/business-suite.html",
+      "statusCode": 301
+    },
+    {
       "source": "/campaigns.html",
       "destination": "/agent.html#campaigns",
       "permanent": true

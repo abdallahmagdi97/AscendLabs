@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const MARKETING = ['index', 'products', 'pricing', 'about', 'contact', 'crm', 'broker-crm', 'developer-crm', 'agent', 'whatsapp-campaigns'];
+const MARKETING = ['index', 'products', 'pricing', 'about', 'contact', 'business-suite', 'broker-crm', 'developer-crm', 'agent', 'whatsapp-campaigns'];
 const OTHER = ['privacy', 'terms', 'refund', 'acceptable-use', '404'];
 const ALL = [...MARKETING, ...OTHER];
 // The live API is cross-origin from localhost, so its calls fail here; those are not site errors.
@@ -65,7 +65,7 @@ test('desktop nav and primary CTAs navigate', async ({ page, isMobile }) => {
   await page.getByRole('link', { name: 'Pricing', exact: true }).first().click();
   await expect(page).toHaveURL(/pricing\.html/);
   await page.goto('/index.html');
-  await page.locator('.hero2').getByRole('link', { name: /See it in action/ }).click();
+  await page.locator('.hero2').getByRole('link', { name: /Book a Demo/ }).click();
   await expect(page).toHaveURL(/contact\.html/);
   await page.goto('/index.html');
   await page.getByRole('button', { name: /^Products/ }).click();
@@ -127,7 +127,10 @@ test('Coming-soon items are marked on every product page', async ({ page }) => {
   await rowChip('/broker-crm.html', 'WhatsApp click-to-chat');
   await rowChip('/broker-crm.html', 'Mobile apps');
   await rowChip('/agent.html', 'Bookings');
-  for (const t of ['Projects, phases and buildings', 'Unit inventory', 'Holds and reservations', 'Contracts and collections', 'Broker network', 'Developer dashboard', 'Price lists']) await rowChip('/developer-crm.html', t);
+  for (const t of ['Holds and reservations', 'Contracts and collections', 'Broker network', 'Developer dashboard', 'Price lists']) await rowChip('/developer-crm.html', t);
+  // What exists today in Developer Edition is labelled Early access, not Coming soon.
+  await page.goto('/developer-crm.html');
+  for (const t of ['Projects, phases and buildings', 'Units and Excel import']) await expect(page.locator('.row-item', { hasText: t }).first().locator('.chip-early')).toHaveCount(1);
 });
 
 test('prices shown on product pages match pricing.html', async () => {
@@ -171,7 +174,7 @@ test('checkout and sign-in files are untouched by the redesign', async () => {
 
 test.describe('screenshot regression (reduced motion)', () => {
   test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'reduce' }); });
-  for (const name of ['index', 'products', 'broker-crm', 'agent', 'pricing']) {
+  for (const name of ['index', 'products', 'broker-crm', 'agent', 'pricing', 'business-suite', 'developer-crm', 'about', 'contact']) {
     test(`${name}: first screen`, async ({ page }) => {
       await page.route(/railway\.app/, (r) => r.abort());
       await page.goto(`/${name}.html`);
@@ -218,4 +221,91 @@ test('Anora: a Turnstile widget that never answers ends in a clear message, not 
   await expect(page.locator('.anora-typing')).toHaveCount(0);
   await expect(page.locator('.anora-msg.anora-assistant').last()).toContainText('could not confirm you are not a robot');
   await expect(page.locator('.anora-input')).toBeEnabled();
+});
+
+// ---------- Naming: no customer-facing "CRM" product names (internal identifiers are not text and are not scanned) ----------
+const PAGES_BUILT = [...ALL, 'sign-in'];
+const FORBIDDEN = [/Ascend CRM/i, /Broker CRM/i, /Developer CRM/i, /For the firm/i, /Sales software for real estate/i];
+// Text a visitor or a search engine reads: title, meta content, JSON-LD, image alt text and the visible body.
+// Attributes such as href, class, id, data-* and plan codes are not included.
+function customerText(html) {
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+  const metas = [...html.matchAll(/<meta\s+(?:name|property)="[^"]+"\s+content="([^"]*)"/g)].map((m) => m[1]);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const body = (html.split('<body>')[1] || '')
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const alts = [...html.matchAll(/\balt="([^"]*)"/g)].map((m) => m[1]);
+  return [title, ...metas, ...ld, body, ...alts].join('\n').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ');
+}
+// The bare word "CRM" may remain only in these search-facing sentences (FAQ questions and answers, meta descriptions, one explainer headline).
+const CRM_ALLOWED = [
+  /Is Ascend a CRM\?/, /Is Ascend Business Suite a CRM\?/, /everything a real estate CRM does/,
+  /A CRM stores contacts\. Ascend runs the brokerage\./, /The real estate CRM, and more/,
+];
+
+test('naming: no forbidden customer-facing product names on any built page', async () => {
+  for (const name of PAGES_BUILT) {
+    const text = customerText(readFileSync(`${name}.html`, 'utf8'));
+    for (const re of FORBIDDEN) expect(text, `${name}.html contains ${re}`).not.toMatch(re);
+  }
+});
+
+test('naming: the word CRM appears only in the allow-listed search-facing sentences', async () => {
+  for (const name of PAGES_BUILT) {
+    let text = customerText(readFileSync(`${name}.html`, 'utf8'));
+    for (const ok of CRM_ALLOWED) text = text.split(new RegExp(ok.source, 'gi')).join(' ');
+    expect(text.match(/.{0,40}\bCRMs?\b.{0,40}/g) || [], `${name}.html has CRM outside the allow-list`).toEqual([]);
+  }
+});
+
+test('naming: every name in the pages comes from src/config/names.json (no unfilled placeholders)', async () => {
+  for (const name of PAGES_BUILT) expect(readFileSync(`${name}.html`, 'utf8')).not.toMatch(/\{\{n\./);
+});
+
+test('redirect: /crm.html permanently redirects to /business-suite.html (301) and the hub is canonical', async ({ request, page }) => {
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const rule = vercel.redirects.find((r) => r.source === '/crm.html');
+  expect(rule).toMatchObject({ destination: '/business-suite.html', statusCode: 301 });
+  const res = await request.get('/crm.html', { maxRedirects: 0 });
+  expect(res.status()).toBe(301);
+  expect(res.headers().location).toBe('/business-suite.html');
+  await page.goto('/crm.html');
+  await expect(page).toHaveURL(/business-suite\.html$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.ascend-labs.cc/business-suite.html');
+  const sitemap = readFileSync('sitemap.xml', 'utf8');
+  expect(sitemap).toContain('/business-suite.html');
+  expect(sitemap).not.toContain('/crm.html');
+  expect(sitemap).not.toContain('2026-11-22');
+});
+
+test('contact: ?product= values deep-link to the product select without changing URLs', async ({ page }) => {
+  const cases = { crm: 'broker-crm', 'broker-crm': 'broker-crm', 'developer-crm': 'developer-crm', agent: 'agent', email: 'campaigns', whatsapp: 'campaigns', campaigns: 'campaigns' };
+  for (const [q, want] of Object.entries(cases)) {
+    await page.goto(`/contact.html?product=${q}&intent=quote`);
+    await expect(page.locator('#f-product'), q).toHaveValue(want);
+    await expect(page.locator('#f-intent')).toHaveValue('quote');
+  }
+});
+
+test('pricing: honest yearly wording and trial wording', async ({ page }) => {
+  const html = readFileSync('pricing.html', 'utf8');
+  expect(html).not.toContain('Save up to 20%');
+  expect(html).not.toContain('One trial per company, per product');
+  expect(html).toContain('One free trial per company');
+  expect(html).toContain('charged in EGP at the day’s CBE rate');
+  await page.goto('/pricing.html#developer');
+  await expect(page.locator('[data-save-badge]')).toHaveText('Yearly: 20% off');
+  await page.goto('/pricing.html#email');
+  await expect(page.locator('[data-save-badge]')).toHaveText('Yearly: 2 months free');
+});
+
+test('claims: no undated launch promise, no pipeline-board claim, Developer Edition is labelled early access', async () => {
+  for (const name of ALL) {
+    const text = customerText(readFileSync(`${name}.html`, 'utf8'));
+    expect(text, name).not.toMatch(/coming in January/i);
+    expect(text, name).not.toMatch(/A board from new enquiry to won deal/i);
+    expect(text, name).not.toMatch(/Illustrative UI/);
+  }
+  for (const name of ['developer-crm', 'business-suite', 'products', 'pricing']) expect(customerText(readFileSync(`${name}.html`, 'utf8')), name).toMatch(/early access/i);
 });
