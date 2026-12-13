@@ -11,10 +11,10 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5850a313">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=64bcdf29">
-<link rel="stylesheet" href="assets/checkout.css?v=64c215ac">
+<link rel="stylesheet" href="assets/site.css?v=f284d584">
+<link rel="stylesheet" href="assets/checkout.css?v=5b38ca05">
 <script src="https://cdn.jsdelivr.net/npm/paymob-pixel@1.2.10/main.js" type="module" integrity="sha384-F6sDU0VqY19wOdum9m+x9Lu0Oofjx2ax27IPa0oqPYGRQutGaPhkF53XjJmu/aWm" crossorigin="anonymous"></script>
-<script src="assets/checkout.js?v=a5f6c23c" type="module"></script>
+<script src="assets/checkout.js?v=bc3111ba" type="module"></script>
 </head>
 <body class="checkout-body">
 <header class="checkout-header">
@@ -25,7 +25,7 @@
 </header>
 
 <main id="main" class="checkout-wrap checkout-main" tabindex="-1">
-<div class="checkout-banner" data-test-mode hidden role="note">Test mode: payments use test cards and no real money is charged.</div>
+<div class="checkout-banner checkout-banner-test" data-test-mode hidden role="note"><b>Test Mode</b> — payments use Paymob test cards and no real money is charged.</div>
 
 <section data-view="loading" class="checkout-card"><p class="checkout-muted">Loading your checkout…</p></section>
 
@@ -53,10 +53,13 @@
 <p class="checkout-muted checkout-small" data-current-card></p>
 </div>
 <dl class="checkout-summary" data-purchase-only>
-<div><dt>Price</dt><dd data-usd></dd></div>
-<div><dt>You pay</dt><dd data-egp></dd></div>
+<div><dt>Plan</dt><dd data-plan></dd></div>
+<div><dt>Billing</dt><dd data-interval></dd></div>
+<div><dt>Subtotal</dt><dd data-subtotal></dd></div>
+<div><dt data-vat-label>VAT (14%)</dt><dd data-vat></dd></div>
+<div class="checkout-total"><dt>Total</dt><dd data-total></dd></div>
 </dl>
-<p class="checkout-muted checkout-small" data-rate data-purchase-only></p>
+<p class="checkout-muted checkout-small" data-price-note data-purchase-only>Prices in Egyptian pounds (EGP). The total includes VAT and is the amount charged to your card.</p>
 
 <div class="checkout-fields">
 <div class="checkout-field"><span class="checkout-label">Name</span><span data-buyer-name></span></div>
@@ -64,7 +67,7 @@
 <label class="checkout-field" for="phone"><span class="checkout-label">Phone</span><input id="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
 </div>
 
-<label class="checkout-consent"><input type="checkbox" data-consent> <span>I agree that Ascend Labs may keep my card on file and charge it for my plan at each renewal. The amount in EGP is set by the exchange rate on the day of each charge, so it can differ slightly from one charge to the next.</span></label>
+<label class="checkout-consent"><input type="checkbox" data-consent> <span>I agree that Ascend Labs may keep my card on file and charge it at each renewal for the plan price plus VAT, in Egyptian pounds (EGP).</span></label>
 
 <p class="checkout-error" data-error role="alert" hidden></p>
 <button type="button" class="btn btn-primary checkout-continue" data-continue>Continue to card</button>
@@ -76,6 +79,8 @@
 </section>
 
 <p class="checkout-foot">Payments are processed by Paymob. Ascend never sees your card.</p>
+<nav class="checkout-links" aria-label="Policies and contact"><a href="/refund.html" target="_blank" rel="noopener">Refund policy</a><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a><a href="/terms.html" target="_blank" rel="noopener">Terms of service</a><a href="/contact.html" target="_blank" rel="noopener">Contact us</a></nav>
+<p class="checkout-company" data-company-contact><span>Ascend Labs Programs LLC, Steps, 5th Settlement, Cairo, Egypt</span><span><a href="mailto:info@ascend-labs.cc">info@ascend-labs.cc</a> · <a href="https://wa.me/201114415927" target="_blank" rel="noopener">WhatsApp (messages only): <span style="white-space:nowrap">+20 111 441 5927</span></a></span></p>
 </main>
 </body>
 </html>

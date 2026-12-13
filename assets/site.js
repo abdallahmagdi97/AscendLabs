@@ -599,4 +599,41 @@
       })
       .catch(function () { out.textContent = 'while places last'; });
   })();
+  /* Pricing page: the EGP prices come from the same public catalog checkout charges from (piasters, net of VAT). The numbers already in the
+     HTML are the same prices and stay as they are when the catalog cannot be read. No exchange rate anywhere. */
+  (function () {
+    if (!$$('[data-plan-code], [data-promo-code], [data-vat-rate]').length || !window.fetch) return;
+    function pounds(minor) {
+      var whole = minor % 100 === 0;
+      return (minor / 100).toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
+    }
+    // Replace only the number: a price element may also hold its small "EGP " label.
+    function setNumber(el, text) {
+      var node = el.lastChild;
+      if (node && node.nodeType === 3) node.nodeValue = text; else el.appendChild(doc.createTextNode(text));
+    }
+    fetch('https://ascend-labs-crm-backend-production.up.railway.app/api/billing/public-catalog', { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('unavailable')); })
+      .then(function (d) {
+        var plans = {};
+        var promos = {};
+        (d.plans || []).forEach(function (p) { plans[p.code] = p; });
+        (d.promotions || []).forEach(function (p) { promos[p.code] = p; });
+        $$('[data-plan-code]').forEach(function (el) {
+          var p = plans[el.getAttribute('data-plan-code')];
+          if (!p) return;
+          var minor = el.getAttribute('data-interval') === 'year' ? p.annualEgpMinor : p.monthlyEgpMinor;
+          if (typeof minor === 'number' && minor > 0) setNumber(el, pounds(minor));
+        });
+        $$('[data-promo-code]').forEach(function (el) {
+          var p = promos[el.getAttribute('data-promo-code')];
+          if (p && typeof p.priceEgpMinor === 'number' && p.priceEgpMinor > 0) setNumber(el, pounds(p.priceEgpMinor));
+        });
+        if (typeof d.vatBasisPoints === 'number' && d.vatBasisPoints >= 0) {
+          $$('[data-vat-rate]').forEach(function (el) { el.textContent = String(d.vatBasisPoints / 100) + '%'; });
+        }
+        doc.documentElement.setAttribute('data-catalog', 'loaded');
+      })
+      .catch(function () { doc.documentElement.setAttribute('data-catalog', 'static'); });
+  })();
 })();
