@@ -494,7 +494,9 @@ button { font: inherit; color: inherit; }
 .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .plan-name { font-size: 18px; font-weight: 650; }
 .plan-desc { font-size: 14.5px; color: var(--fg-2); line-height: 1.55; }
-.plan-price { font-family: var(--font-display); font-size: 34px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.plan-price { font-family: var(--font-display); font-size: 34px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-price .plan-cur { font-size: .4em; font-weight: 600; letter-spacing: .02em; color: var(--fg-3); }
+.plan-pricing .plan-unit { display: inline-block; white-space: pre; }
 .plan-unit { font-size: 14px; font-weight: 500; color: var(--fg-3); }
 .plan-note { font-size: 13px; color: var(--fg-3); margin-top: 2px; }
 .plan .btn { margin-top: auto; }
@@ -505,6 +507,7 @@ button { font: inherit; color: inherit; }
 .plans-grid.wide .plan { border-radius: var(--radius-xl); padding: 28px; gap: 16px; }
 .plans-grid.wide .plan-name { font-size: 20px; }
 .plans-grid.wide .plan-price { font-size: 44px; letter-spacing: -.04em; }
+.plans-grid.wide.plans-4 .plan-price { font-size: 30px; letter-spacing: -.03em; }
 .plans-grid.wide .plan-desc { min-height: 44px; }
 .plans-grid.wide .plan-featured { border-color: var(--blue); background: var(--card-2); }
 .plans-grid.wide .plan .btn { margin-top: 0; }

@@ -135,9 +135,9 @@ test('Coming-soon items are marked on every product page', async ({ page }) => {
 
 test('prices shown on product pages match pricing.html', async () => {
   const pricing = readFileSync('pricing.html', 'utf8');
-  for (const [file, amounts] of [['index', ['$19']], ['broker-crm', ['$19', '$49']], ['agent', ['$19']]]) {
+  for (const [file, amounts] of [['index', ['EGP 1,049']], ['broker-crm', ['EGP 1,049', 'EGP 2,699']], ['agent', ['EGP 1,049']]]) {
     const html = readFileSync(`${file}.html`, 'utf8');
-    const found = [...html.matchAll(/\$\d+/g)].map((m) => m[0]);
+    const found = [...html.matchAll(/EGP \d[\d,]*/g)].map((m) => m[0]);
     for (const a of amounts) expect(found, `${file} mentions ${a}`).toContain(a);
     for (const f of found) expect(pricing, `${file} ${f} exists on pricing.html`).toContain(f);
   }
@@ -191,7 +191,7 @@ test('WhatsApp Campaigns page: real screenshot, pricing matches, deep link opens
   await expect(img).toBeVisible();
   expect(await img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(1000);
   const pricing = readFileSync('pricing.html', 'utf8');
-  for (const p of ['$29', '$59', '$99']) expect(pricing).toContain(p);
+  for (const p of ['EGP </span>1,599', 'EGP </span>3,249', 'EGP </span>5,449']) expect(pricing).toContain(p);
   await page.goto('/pricing.html#whatsapp');
   await expect(page.locator('#whatsapp')).toBeVisible();
 });
@@ -293,7 +293,7 @@ test('pricing: honest yearly wording and trial wording', async ({ page }) => {
   expect(html).not.toContain('Save up to 20%');
   expect(html).not.toContain('One trial per company, per product');
   expect(html).toContain('One free trial per company');
-  expect(html).toContain('charged in EGP at the day’s CBE rate');
+  expect(html).toContain('Prices in Egyptian pounds (EGP)');
   await page.goto('/pricing.html#developer');
   await expect(page.locator('[data-save-badge]')).toHaveText('Yearly: 20% off');
   await page.goto('/pricing.html#email');

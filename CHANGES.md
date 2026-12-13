@@ -1,3 +1,7 @@
+# Changes: prices in Egyptian pounds
+
+Branch `claude/egp-pricing`. Every SaaS price on the marketing pages is now a fixed price in Egyptian pounds (owner-approved table, 13 Dec 2026), shown as "EGP 1,049". Pricing page plan cards (Brokerage, Developer, Agent, Email, WhatsApp, monthly and yearly), Founder's Club (EGP 2,149 for 12 months, then EGP 2,699), meta/og/twitter descriptions, FAQ and JSON-LD text, and the product pages (index, products, broker-crm, agent, business-suite, developer-crm, whatsapp-campaigns, design-system sample). JSON-LD offers: `price` 1049, `priceCurrency` EGP. "Prices in USD; charged in EGP at the day's CBE rate" now reads "Prices in Egyptian pounds (EGP)". Plan cards show a small "EGP" label; Developer/Brokerage cards (4 columns) use a 30px figure so EGP 1,319,510 fits, and "/ year" wraps as a whole. **Not changed:** the checkout page (`checkout.html`, `assets/checkout.js`) still reads `usdMinor` from the backend session and shows the FX wording; it changes with the backend EGP release.
+
 # Changes: cookieless demo-click and form-success events
 
 Branch `feature/cookieless-analytics`. `assets/site.js` can send two events, `demo_click` (a click on any link to `contact.html`, with the page path and the product slug from the link, `general` if none) and `form_success` (the contact form was sent, with the page path and the mode `api` or `mail`). **Off by default:** `var eventsOn = false`, so no script is added, nothing is queued or sent, no cookie is set, and the CSP is unchanged. The Cloudflare beacon token stays empty.
