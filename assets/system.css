@@ -78,6 +78,8 @@
 .footer-contact { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-5); font-size: var(--fs-1); }
 .footer-contact a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--hairline-strong); }
 .footer-contact a:hover { border-color: var(--blue); }
+.footer-contact address { flex-basis: 100%; font-style: normal; line-height: 1.5; }
+.footer-contact .nowrap, .aside-note .nowrap { white-space: nowrap; }
 
 /* Focus: one ring everywhere. */
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }

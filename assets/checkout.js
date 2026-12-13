@@ -41,8 +41,24 @@ function setError(message) {
   el.hidden = !message;
 }
 
-function usd(minor) {
-  return '$' + (minor / 100).toFixed(2);
+/** Piasters to the display amount, the backend's own format: "EGP 1,049", or "EGP 1,049.50" when there are piasters. */
+function egp(minor) {
+  const whole = minor % 100 === 0;
+  return 'EGP ' + (minor / 100).toLocaleString('en-US', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
+}
+
+function money(minor, fallback) {
+  return typeof minor === 'number' ? egp(minor) : (fallback || '');
+}
+
+/** A VAT rate in basis points as a percentage: 1400 is "14%". */
+function vatRate(basisPoints) {
+  return String(basisPoints / 100) + '%';
+}
+
+/** The card check for a card update: a fixed amount, no VAT. */
+function checkAmount(v) {
+  return v ? money(typeof v.checkEgpMinor === 'number' ? v.checkEgpMinor : v.totalEgpMinor, v.totalAmount) : '';
 }
 
 function failedText() {
@@ -56,7 +72,7 @@ function failedText() {
  * Inter, no card-brand icons or heading, short plain placeholders and error texts. Pixel documents no single-line card row, so this is
  * the quietest version of its own layout.
  */
-function pixelStyle() {
+function pixelStyle(payText) {
   return {
     Font_Family: 'Inter',
     Color_Primary: '#2D69FB',
@@ -90,7 +106,7 @@ function pixelStyle() {
       securityCode: 'Enter the CVV',
       holderName: 'Enter the name on the card',
     },
-    Button_Text: { payBtn: cardUpdate ? 'Check and save card' : 'Pay' },
+    Button_Text: { payBtn: cardUpdate ? 'Check and save card' : (payText || 'Pay') },
   };
 }
 
@@ -102,7 +118,7 @@ function showPaid() {
   settled = true;
   if (cardUpdate) {
     $('[data-paid-title]').textContent = session && session.currentCard ? 'Your card is updated.' : 'Your card is saved.';
-    $('[data-paid-note]').textContent = 'The ' + ((session && session.egpAmount) || 'small') + ' check will be refunded shortly.';
+    $('[data-paid-note]').textContent = 'The ' + (checkAmount(session) || 'small') + ' check will be refunded shortly.';
   }
   show('paid');
 }
@@ -119,7 +135,7 @@ function render(v) {
   $$('[data-card-only]').forEach((el) => { el.hidden = !cardUpdate; });
   if (cardUpdate) {
     $('[data-plan-name]').textContent = v.currentCard ? 'Update your card' : 'Add your card';
-    $('[data-check-text]').textContent = 'We charge ' + (v.egpAmount || 'a small amount') + ' to check the new card, then refund it straight away. Your plan and renewal date do not change.';
+    $('[data-check-text]').textContent = 'We charge ' + (checkAmount(v) || 'a small amount') + ' to check the new card, then refund it straight away. Your plan and renewal date do not change.';
     $('[data-current-card]').textContent = v.currentCard
       ? 'Current card: ' + v.currentCard.brand + ' ending ' + v.currentCard.last4 + ' · expires ' + String(v.currentCard.expiryMonth).padStart(2, '0') + '/' + String(v.currentCard.expiryYear).padStart(2, '0')
       : '';
@@ -132,13 +148,22 @@ function render(v) {
     return;
   }
 
-  $('[data-plan-name]').textContent = v.planName + (v.interval === 'year' ? ' · yearly' : ' · monthly');
-  $('[data-usd]').textContent = usd(v.usdMinor) + (v.interval === 'year' ? ' / year' : ' / month') + (v.promo ? ' (Founder’s Club)' : '');
-  $('[data-egp]').textContent = v.egpAmount || '—';
-  $('[data-rate]').textContent = v.egpAmount
-    ? 'Charged in Egyptian pounds at the Central Bank of Egypt rate (' + (v.fxSource || 'today') + ').'
-    : 'Prices in EGP cannot be shown right now. Please try again in a few minutes.';
-  $('[data-continue]').disabled = !v.egpAmount;
+  // Everything the buyer pays is shown before the card step: net price, VAT and the total, which is exactly what Paymob charges.
+  const yearly = v.interval === 'year';
+  const hasTotal = typeof v.totalEgpMinor === 'number' && v.totalEgpMinor > 0;
+  const total = hasTotal ? egp(v.totalEgpMinor) : '';
+  $('[data-plan-name]').textContent = v.planName + (yearly ? ' · yearly' : ' · monthly');
+  $('[data-plan]').textContent = v.planName + (v.promo ? ' (Founder’s Club)' : '');
+  $('[data-interval]').textContent = yearly ? 'Yearly' : 'Monthly';
+  $('[data-subtotal]').textContent = money(v.netEgpMinor, v.subtotalAmount) + (yearly ? ' / year' : ' / month');
+  $('[data-vat-label]').textContent = 'VAT (' + vatRate(typeof v.vatBasisPoints === 'number' ? v.vatBasisPoints : 1400) + ')';
+  $('[data-vat]').textContent = money(v.vatEgpMinor, v.vatAmount);
+  $('[data-total]').textContent = total || '—';
+  $('[data-price-note]').textContent = hasTotal
+    ? 'Prices in Egyptian pounds (EGP). The total includes VAT and is the amount charged to your card.'
+    : 'The price cannot be shown right now. Please try again in a few minutes.';
+  $('[data-continue]').textContent = hasTotal ? 'Continue to pay ' + total : 'Continue to card';
+  $('[data-continue]').disabled = !hasTotal;
   $('[data-buyer-name]').textContent = v.buyerName;
   $('[data-buyer-email]').textContent = v.buyerEmail;
   if (!$('#phone').value) $('#phone').value = v.buyerPhone || '';
@@ -221,7 +246,7 @@ function mountPixel(credentials) {
       if (result && result.success === false) step('payment_failed', 'pixel');
       poll();
     },
-    customStyle: pixelStyle(),
+    customStyle: pixelStyle(credentials.egpAmount ? 'Pay ' + credentials.egpAmount : (session && session.totalEgpMinor ? 'Pay ' + egp(session.totalEgpMinor) : 'Pay')),
   });
   if (!pixelShown) { pixelShown = true; step('pay_form_shown'); }
 }
