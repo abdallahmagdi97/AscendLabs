@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 // same catalog checkout charges from, VAT shown before paying, and a visible Test Mode while Paymob is in sandbox.
 const PAGES = ['index', 'products', 'pricing', 'about', 'contact', 'business-suite', 'broker-crm', 'developer-crm', 'agent', 'whatsapp-campaigns',
   'privacy', 'terms', 'refund', 'acceptable-use', '404'];
-const ADDRESS = 'Ascend Labs Programs LLC, Steps, 5th Settlement, Cairo, Egypt';
+const ADDRESS = 'Ascend Labs Programs LLC, Office 208, Plus Mall, 5th Settlement, Cairo, Egypt';
 const CORS = { 'access-control-allow-origin': '*' };
 
 // The backend's public catalog (piasters, net of VAT). A few values differ from the static HTML so the test sees them rendered.
@@ -67,7 +67,7 @@ test('JSON-LD addresses match the registered address', async () => {
     const html = readFileSync(`${name}.html`, 'utf8');
     const org = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Organization');
     expect(org.legalName, name).toBe('Ascend Labs Programs LLC');
-    expect(org.address, name).toMatchObject({ streetAddress: 'Steps, 5th Settlement', addressLocality: 'Cairo', addressCountry: 'EG' });
+    expect(org.address, name).toMatchObject({ streetAddress: 'Office 208, Plus Mall, 5th Settlement', addressLocality: 'Cairo', addressCountry: 'EG' });
   }
 });
 
@@ -166,4 +166,51 @@ test('checkout: policy links, contact and company address under the form', async
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('checkout preview: Brokerage Growth shows EGP 2,699.00 + EGP 377.86 VAT = EGP 3,076.86 from the public catalog', async ({ page }) => {
+  const live = { ...CATALOG, vatBasisPoints: 1400 };
+  const requests = [];
+  page.on('request', (r) => requests.push(r.url()));
+  await page.route(/\/api\/billing\/public-catalog/, (r) => r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(live) }));
+  await page.goto('/checkout-preview.html?plan=crm-growth&interval=month');
+  await expect(page.locator('[data-view="preview"]')).toBeVisible();
+  await expect(page.locator('[data-interval]')).toHaveText('Monthly');
+  await expect(page.locator('[data-subtotal]')).toHaveText('EGP 2,699.00');
+  await expect(page.locator('[data-vat-label]')).toHaveText('VAT (14%)');
+  await expect(page.locator('[data-vat]')).toHaveText('EGP 377.86');
+  await expect(page.locator('[data-total]')).toHaveText('EGP 3,076.86');
+  await expect(page.locator('[data-preview-banner]')).toContainText('does not collect card details and does not create a payment');
+  const links = page.locator('.checkout-links');
+  for (const [name, href] of [['Refund policy', '/refund.html'], ['Privacy policy', '/privacy.html'], ['Contact us', '/contact.html']]) {
+    await expect(links.getByRole('link', { name })).toHaveAttribute('href', href);
+  }
+  await expect(page.locator('[data-buy-link]')).toHaveAttribute('href', 'https://app.ascend-labs.cc/checkout/start?product=crm&plan=crm-growth&interval=month');
+  // Read-only: no form fields, no Paymob script, no checkout-session or payment request.
+  await expect(page.locator('input, select, textarea, form, iframe')).toHaveCount(0);
+  expect(requests.filter((u) => /paymob|checkout-sessions/.test(u))).toEqual([]);
+});
+
+test('checkout preview: yearly interval, unknown and invoice-only plans, catalog down', async ({ page }) => {
+  await page.route(/\/api\/billing\/public-catalog/, (r) => r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ ...CATALOG, vatBasisPoints: 1400 }) }));
+  await page.goto('/checkout-preview.html?plan=crm-growth&interval=year');
+  await expect(page.locator('[data-total]')).toHaveText('EGP 30,768.60');
+  for (const plan of ['nope', 'dev-crm-launch']) {
+    await page.goto(`/checkout-preview.html?plan=${plan}`);
+    await expect(page.locator('[data-view="invalid"]'), plan).toBeVisible();
+  }
+  await page.unrouteAll();
+  await page.route(/railway\.app/, (r) => r.fulfill({ status: 503, headers: CORS, body: '' }));
+  await page.goto('/checkout-preview.html?plan=crm-growth');
+  await expect(page.locator('[data-view="error"]')).toBeVisible();
+});
+
+test('pricing: each Buy now has a signed-out checkout preview link that follows the billing period', async ({ page }) => {
+  await page.route(/railway\.app/, (r) => r.abort());
+  await page.goto('/pricing.html');
+  await expect(page.locator('a[data-preview]')).toHaveCount(await page.locator('a[data-buy]').count());
+  const growth = page.locator('#crm a[data-preview][data-plan="crm-growth"]');
+  await expect(growth).toHaveAttribute('href', 'checkout-preview.html?plan=crm-growth&interval=month');
+  await page.locator('[data-period="yearly"]').first().click();
+  await expect(growth).toHaveAttribute('href', 'checkout-preview.html?plan=crm-growth&interval=year');
 });
