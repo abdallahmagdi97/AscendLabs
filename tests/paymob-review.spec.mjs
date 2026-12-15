@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 // same catalog checkout charges from, VAT shown before paying, and a visible Test Mode while Paymob is in sandbox.
 const PAGES = ['index', 'products', 'pricing', 'about', 'contact', 'business-suite', 'broker-crm', 'developer-crm', 'agent', 'whatsapp-campaigns',
   'privacy', 'terms', 'refund', 'acceptable-use', '404'];
-const ADDRESS = 'Ascend Labs Programs LLC, Steps, 5th Settlement, Cairo, Egypt';
+const ADDRESS = 'Ascend Labs Programs LLC, Office 208, Plus Mall, 5th Settlement, Cairo, Egypt';
 const CORS = { 'access-control-allow-origin': '*' };
 
 // The backend's public catalog (piasters, net of VAT). A few values differ from the static HTML so the test sees them rendered.
@@ -67,7 +67,7 @@ test('JSON-LD addresses match the registered address', async () => {
     const html = readFileSync(`${name}.html`, 'utf8');
     const org = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Organization');
     expect(org.legalName, name).toBe('Ascend Labs Programs LLC');
-    expect(org.address, name).toMatchObject({ streetAddress: 'Steps, 5th Settlement', addressLocality: 'Cairo', addressCountry: 'EG' });
+    expect(org.address, name).toMatchObject({ streetAddress: 'Office 208, Plus Mall, 5th Settlement', addressLocality: 'Cairo', addressCountry: 'EG' });
   }
 });
 
