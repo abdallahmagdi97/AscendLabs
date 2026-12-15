@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout preview (Test Mode) — Ascend Labs</title>
+<meta name="description" content="A read-only preview of the Ascend checkout: plan, subtotal, VAT and total in Egyptian pounds. No card details are collected and no payment is made.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1E1E1C">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5850a313">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=f284d584">
+<link rel="stylesheet" href="assets/checkout.css?v=5b38ca05">
+<script src="assets/checkout-preview.js" type="module"></script>
+</head>
+<body class="checkout-body">
+<header class="checkout-header">
+<div class="checkout-wrap checkout-header-inner">
+<a href="/"><img src="assets/ascend-logo-dark.png?v=ae05894d" alt="Ascend Labs" width="148" height="28"></a>
+<span class="checkout-secure">Checkout preview</span>
+</div>
+</header>
+
+<main id="main" class="checkout-wrap checkout-main" tabindex="-1">
+<div class="checkout-banner checkout-banner-test" role="note" data-preview-banner><b>Test Mode</b> — this is a read-only preview of checkout. It does not collect card details and does not create a payment.</div>
+
+<section data-view="loading" class="checkout-card"><p class="checkout-muted">Loading the price…</p>
+<noscript><p class="checkout-muted">Turn on JavaScript to see the price, or see <a href="/pricing.html">pricing</a>.</p></noscript></section>
+
+<section data-view="invalid" class="checkout-card" hidden>
+<h1 class="checkout-title">This plan is not available for preview.</h1>
+<p class="checkout-muted">Choose a plan on the pricing page.</p>
+<a class="btn btn-primary" href="/pricing.html">See pricing</a>
+</section>
+
+<section data-view="error" class="checkout-card" hidden>
+<h1 class="checkout-title">The price could not load.</h1>
+<p class="checkout-muted">Please try again in a moment, or see the pricing page.</p>
+<a class="btn btn-primary" href="/pricing.html">See pricing</a>
+</section>
+
+<section data-view="preview" class="checkout-card" hidden>
+<h1 class="checkout-title" data-plan-name></h1>
+<dl class="checkout-summary">
+<div><dt>Plan</dt><dd data-plan></dd></div>
+<div><dt>Billing</dt><dd data-interval></dd></div>
+<div><dt>Subtotal</dt><dd data-subtotal></dd></div>
+<div><dt data-vat-label>VAT</dt><dd data-vat></dd></div>
+<div class="checkout-total"><dt>Total</dt><dd data-total></dd></div>
+</dl>
+<p class="checkout-muted checkout-small" data-renews></p>
+<p class="checkout-muted checkout-small">Prices in Egyptian pounds (EGP), from the same price list the checkout charges from. The total includes VAT and is the amount charged to the card.</p>
+<div class="checkout-fields">
+<p class="checkout-muted checkout-small" style="margin:0">To buy, sign in to your Ascend account and choose Buy now. The card is then entered on Paymob's secure form; Ascend never sees it. While checkout is in Test Mode, payments use Paymob test cards and no real money is charged.</p>
+</div>
+<a class="btn btn-primary" data-buy-link href="/pricing.html">Buy now (sign-in required)</a>
+</section>
+
+<p class="checkout-foot">Payments are processed by Paymob. Ascend never sees your card.</p>
+<nav class="checkout-links" aria-label="Policies and contact"><a href="/refund.html">Refund policy</a><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/contact.html">Contact us</a></nav>
+<p class="checkout-company" data-company-contact><span>Ascend Labs Programs LLC, Steps, 5th Settlement, Cairo, Egypt</span><span><a href="mailto:info@ascend-labs.cc">info@ascend-labs.cc</a> · <a href="https://wa.me/201114415927" target="_blank" rel="noopener">WhatsApp (messages only): <span style="white-space:nowrap">+20 111 441 5927</span></a></span></p>
+</main>
+</body>
+</html>
