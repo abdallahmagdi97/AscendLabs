@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/checkout-preview.html",
+      "destination": "/pricing.html",
+      "statusCode": 302
+    },
+    {
       "source": "/crm.html",
       "destination": "/business-suite.html",
       "statusCode": 301

@@ -190,10 +190,6 @@
         a.href = a.getAttribute('data-app') + '/checkout/start?product=' + encodeURIComponent(a.getAttribute('data-product')) +
           '&plan=' + encodeURIComponent(a.getAttribute('data-plan')) + '&interval=' + (p === 'yearly' ? 'year' : 'month');
       });
-      // The signed-out checkout preview follows the same period.
-      $$('a[data-preview]').forEach(function (a) {
-        a.href = 'checkout-preview.html?plan=' + encodeURIComponent(a.getAttribute('data-plan')) + '&interval=' + (p === 'yearly' ? 'year' : 'month');
-      });
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
