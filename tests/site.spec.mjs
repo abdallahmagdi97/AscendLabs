@@ -309,3 +309,16 @@ test('claims: no undated launch promise, no pipeline-board claim, Developer Edit
   }
   for (const name of ['developer-crm', 'business-suite', 'products', 'pricing']) expect(customerText(readFileSync(`${name}.html`, 'utf8')), name).toMatch(/early access/i);
 });
+
+test('pricing: every plan tab sits inside the billing toggle, so only the chosen period shows', async ({ page }) => {
+  await page.goto('/pricing.html');
+  for (const tab of ['crm', 'developer', 'agent', 'email', 'whatsapp']) {
+    await page.click(`#tab-${tab}`);
+    const panel = page.locator(`#${tab}`);
+    expect(await panel.evaluate((el) => !!el.closest('[data-pricing]')), `${tab} is inside [data-pricing]`).toBe(true);
+    await expect(panel.locator('.pv-yearly:visible'), `${tab}: no yearly price on monthly`).toHaveCount(0);
+    await page.click('[data-period="yearly"]');
+    await expect(panel.locator('.pv-monthly:visible'), `${tab}: no monthly price on yearly`).toHaveCount(0);
+    await page.click('[data-period="monthly"]');
+  }
+});
