@@ -288,6 +288,33 @@ test('contact: ?product= values deep-link to the product select without changing
   }
 });
 
+test('expanded CRM tiers lead to checkout or custom sales at the seat limit', async ({ page }) => {
+  await page.route('**/api/billing/public-catalog', (route) => route.abort());
+  await page.goto('/pricing.html#crm');
+  const broker = page.getByRole('tabpanel', { name: 'Brokerage Edition' });
+  for (const [name, seats, price, plan] of [
+    ['Business 50', 50, '26,999', 'crm-business-50'],
+    ['Corporate 100', 100, '48,999', 'crm-corporate-100'],
+    ['Enterprise 200', 200, '86,999', 'crm-enterprise-200'],
+  ]) {
+    const card = broker.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await expect(card.getByText(`Up to ${seats} users`, { exact: true })).toBeVisible();
+    await expect(card.locator('.pv-monthly')).toContainText(price);
+    await expect(card.getByRole('link', { name: 'Buy now' })).toHaveAttribute('href', new RegExp(`plan=${plan}`));
+  }
+  await expect(broker.getByText('More than 200 users', { exact: true })).toBeVisible();
+  await expect(broker.getByRole('link', { name: 'Contact sales', exact: true })).toHaveAttribute('href', /product=broker-crm&intent=quote/);
+
+  await page.getByRole('tab', { name: 'Developer Edition' }).click();
+  const developers = page.getByRole('tabpanel', { name: 'Developer Edition' });
+  const enterprisePlus = developers.locator('article').filter({ has: page.getByRole('heading', { name: 'Enterprise Plus', exact: true }) });
+  await expect(enterprisePlus.getByText('Up to 500 users', { exact: true })).toBeVisible();
+  await expect(enterprisePlus.locator('.pv-monthly')).toContainText('243,999');
+  await page.getByRole('button', { name: 'Yearly', exact: true }).click();
+  await expect(enterprisePlus.locator('.pv-yearly')).toContainText('2,342,390');
+  await expect(developers.getByRole('link', { name: 'Contact sales for a custom plan' })).toHaveAttribute('href', /product=developer-crm&intent=quote/);
+});
+
 test('pricing: honest yearly wording and trial wording', async ({ page }) => {
   const html = readFileSync('pricing.html', 'utf8');
   expect(html).not.toContain('Save up to 20%');
